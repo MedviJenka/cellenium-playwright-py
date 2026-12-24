@@ -1,0 +1,20 @@
+# environments and IDEs
+.venv/
+.idea/
+.vscode/
+
+# secrets
+.env
+credentials.json
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# test output
+data/
+allure-results/
+allure-report/
+test-results/

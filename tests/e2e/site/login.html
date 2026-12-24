@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cellenium Demo - Sign in</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>Sign in</h1>
+    <form id="login-form" novalidate>
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username">
+      <label for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+      <button type="submit" data-testid="login-submit">Sign in</button>
+      <p class="error" role="alert" hidden></p>
+    </form>
+    <p class="hint">Demo account: <code>demo</code> / <code>secret</code></p>
+  </main>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', (event) => {
+      event.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const error = document.querySelector('.error');
+      if (!username || !password) {
+        error.textContent = 'Username and password are required';
+      } else if (username !== 'demo' || password !== 'secret') {
+        error.textContent = 'Invalid username or password';
+      } else {
+        location.href = 'dashboard.html?user=' + encodeURIComponent(username);
+        return;
+      }
+      error.hidden = false;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "welcome": {"strategy": "ID", "value": "welcome", "comments": "greeting with the user name"},
+  "orders": {"strategy": "CSS", "value": "table#orders", "comments": "orders table"},
+  "status_filter": {"strategy": "NAME", "value": "status", "actions": "select", "comments": "filters rows by status"},
+  "summary": {"strategy": "CLASS_NAME", "value": "summary", "comments": "visible order count"},
+  "about_link": {"strategy": "LINK_TEXT", "value": "About this demo", "actions": "click", "comments": "opens a new tab"},
+  "logout": {"strategy": "XPATH", "value": "//a[@data-role='logout']", "actions": "click", "comments": "sign out"},
+  "footer": {"strategy": "TAG_NAME", "value": "footer", "comments": "bottom of the page"}
+}

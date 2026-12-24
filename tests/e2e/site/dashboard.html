@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Cellenium Demo - Orders</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <strong>Cellenium Demo</strong>
+    <a href="login.html" data-role="logout">Sign out</a>
+  </header>
+  <main class="wide">
+    <h1 id="welcome">Welcome</h1>
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      <option>All</option>
+      <option>Open</option>
+      <option>Shipped</option>
+    </select>
+    <p class="summary">Showing 5 orders</p>
+    <table id="orders">
+      <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>#1001</td><td>Ada Lovelace</td><td>2026-12-01</td><td>Open</td></tr>
+        <tr><td>#1002</td><td>Alan Turing</td><td>2026-12-03</td><td>Shipped</td></tr>
+        <tr><td>#1003</td><td>Grace Hopper</td><td>2026-12-07</td><td>Open</td></tr>
+        <tr><td>#1004</td><td>Linus Torvalds</td><td>2026-12-12</td><td>Shipped</td></tr>
+        <tr><td>#1005</td><td>Margaret Hamilton</td><td>2026-12-20</td><td>Shipped</td></tr>
+      </tbody>
+    </table>
+    <p><a href="about.html" target="_blank">About this demo</a></p>
+    <div class="spacer"></div>
+  </main>
+  <footer>End of orders</footer>
+  <script>
+    const user = new URLSearchParams(location.search).get('user');
+    document.getElementById('welcome').textContent = user ? 'Welcome, ' + user : 'Welcome';
+
+    document.getElementById('status').addEventListener('change', (event) => {
+      const wanted = event.target.value;
+      let shown = 0;
+      for (const row of document.querySelectorAll('#orders tbody tr')) {
+        const visible = wanted === 'All' || row.cells[3].textContent === wanted;
+        row.hidden = !visible;
+        shown += visible ? 1 : 0;
+      }
+      document.querySelector('.summary').textContent = 'Showing ' + shown + ' orders';
+    });
+  </script>
+</body>
+</html>
