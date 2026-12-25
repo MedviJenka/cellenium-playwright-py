@@ -2,7 +2,7 @@
 
 A pytest + [Playwright](https://playwright.dev/python/) test framework that runs tests **in parallel** with [pytest-xdist](https://pytest-xdist.readthedocs.io/).
 
-- Element locators live in a Page Object Model (POM): one JSON file per screen, or one Google Sheets tab per screen.
+- Element locators live in a Page Object Model (POM): one YAML file per screen.
 - An optional AI vision check asks an OpenAI model what a screenshot shows.
 
 This is the Python 3.14 successor to [cellenium-playwright-ts](https://github.com/MedviJenka/cellenium-playwright-ts).
@@ -18,7 +18,7 @@ This is the Python 3.14 successor to [cellenium-playwright-ts](https://github.co
   - dropdowns, row counts, scrolling, keyboard shortcuts
   - tabs and screenshots
 - **POM locators**:
-  - from `locators/<Screen>.json` or Google Sheets
+  - from `locators/<Screen>.yaml`
   - read once per screen per worker
 - **Strategies:** `NAME`, `XPATH`, `ID`, `CSS`, `CLASS_NAME`, `LINK_TEXT`, `TAG_NAME`, `TEST_ID`.
 - **Reports:**
@@ -49,16 +49,13 @@ Copy `.env.example` to `.env`. Every setting is optional, and environment variab
 | Setting | Default | Purpose |
 |---|---|---|
 | `TEST_HEADLESS` | `true` | Run browsers without a window. `--headed` always opens one. |
-| `LOCATOR_SOURCE` | `auto` | `auto` uses `locators/<screen>.json` when it exists, otherwise Google Sheets. `local` and `sheets` force one source. |
-| `LOCATORS_DIR` | `locators` | Folder for the JSON locator files. |
-| `GOOGLE_SHEETS_URL` | empty | Edit URL of the locator spreadsheet. The older name `GOOGLE_SHEETS` also works. |
-| `CREDENTIALS_JSON` | `credentials.json` | Google service-account key. |
+| `LOCATORS_DIR` | `locators` | Folder for the YAML locator files. |
 | `OPENAI_API_KEY` | empty | Needed only for the vision check. Tests marked `vision` are skipped without it. |
 | `OPENAI_MODEL` | `gpt-5.5` | A vision-capable model. The `openai/` prefix from the older `.env` is removed. |
 | `LOGFIRE_TOKEN` | empty | Sends logs to Logfire. Without it, logs stay local. |
 | `SCREENSHOTS_DIR` | `data/screenshots` | Where `get_screenshot` saves files. |
 
-Never commit `.env` or `credentials.json`. `.gitignore` excludes both.
+Never commit `.env`. `.gitignore` excludes it.
 
 The `.env` file can be UTF-8 or UTF-16. Windows PowerShell 5.1 writes UTF-16 when you run `echo KEY=value > .env`, and the settings loader reads both.
 
@@ -66,36 +63,25 @@ The `.env` file can be UTF-8 or UTF-16. Windows PowerShell 5.1 writes UTF-16 whe
 
 Tests refer to elements by name. The *screen* selects which set of names to use.
 
-### JSON file per screen
+### YAML file per screen
 
-`locators/Login.json`:
+`locators/Login.yaml`:
 
-```json
-{
-  "username": {"strategy": "ID", "value": "username", "actions": "fill", "comments": "username field"},
-  "submit":   {"strategy": "TEST_ID", "value": "login-submit"}
-}
+```yaml
+username:
+  strategy: ID
+  value: username
+  actions: fill            # optional
+  comments: username field # optional
+
+submit:
+  strategy: TEST_ID
+  value: login-submit
 ```
 
-### Google Sheets
+Quote values that start with a special YAML character, for example XPath: `value: "//a[@data-role='logout']"`.
 
-Each worksheet tab is one screen. The first row must contain these columns:
-
-| Column | Purpose |
-|---|---|
-| `name` | Element name used by tests |
-| `locator` | Strategy, such as `NAME`, `XPATH`, `ID` or `CSS` |
-| `type` | Locator value. The column name is kept for compatibility with the original sheet. |
-| `actions` | Optional |
-| `comments` | Optional |
-
-To set it up:
-
-1. Save the service-account key as `credentials.json`.
-2. Share the sheet with the key's `client_email` as a Viewer.
-3. Set `GOOGLE_SHEETS_URL` to the sheet's edit URL.
-
-Each worker reads a screen once and caches it, which keeps parallel runs well below the Sheets API quota.
+Each worker reads a screen file once and caches it.
 
 ## Writing tests
 
@@ -191,11 +177,11 @@ Add an `OPENAI_API_KEY` repository secret to include the vision test.
 ```text
 settings.py                     environment-backed configuration
 conftest.py                     registers the fixtures in src/fixtures
-locators/                       JSON POM, one file per screen
+locators/                       YAML POM, one file per screen
 src/core/engine/                PageEngine and BrowserManager
 src/core/ai/                    vision check and image encoder
 src/schemas/                    vision schemas
-src/functions/                  locator resolution (JSON and Google Sheets) and the logfire logger
+src/functions/                  YAML locator resolution and the logfire logger
 src/fixtures/                   browser, engine and Allure reporting fixtures
 tests/unit/                     no browser, no network
 tests/e2e/                      browser tests and the local demo site (tests/e2e/site)
