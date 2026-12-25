@@ -1,13 +1,12 @@
 [project]
 name = "cellenium-playwright-py"
 version = "0.1.0"
-description = "Parallel pytest + Playwright framework with a Google Sheets / JSON Page Object Model and an AI vision check"
+description = "Parallel pytest + Playwright framework with a YAML Page Object Model and an AI vision check"
 readme = "README.md"
 license = "ISC"
 requires-python = ">=3.14"
 dependencies = [
     "allure-pytest>=2.16.2",
-    "gspread>=6.2.1",
     "logfire>=6.3.0",
     "openai>=3.76.1",
     "pillow>=13.0.0",
@@ -17,6 +16,7 @@ dependencies = [
     "pytest-playwright>=0.10.0",
     "pytest-xdist>=3.9.0",
     "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.2",
 ]
 
 [tool.pytest.ini_options]
@@ -26,6 +26,6 @@ testpaths = ["tests"]
 # Debug a single test serially with `-n 0`. Do not add --clean-alluredir: every xdist worker would wipe it.
 addopts = "-n auto --dist loadgroup --alluredir=allure-results --tracing retain-on-failure --screenshot only-on-failure --output test-results"
 markers = [
-    "screen(name): locator screen (worksheet tab or locators/<name>.json) used by the engine fixture",
+    "screen(name): locator screen (locators/<name>.yaml) used by the engine fixture",
     "vision: calls the OpenAI vision model; skipped when OPENAI_API_KEY is not set",
 ]

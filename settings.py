@@ -1,8 +1,9 @@
+from typing import Optional
+
 from dotenv import load_dotenv
 from functools import cache
 from pathlib import Path
-from typing import Literal
-from pydantic import AliasChoices, Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,21 +31,15 @@ class _Config(BaseSettings):
 
     model_config = SettingsConfigDict(env_file=ENV_FILE, env_file_encoding=_env_encoding(), extra='allow')
 
-    APP_ENV:          str                                = Field(default='dev',                     description='environment label attached to logs')
-    TEST_HEADLESS:    bool                               = Field(default=True,                      description='run browsers without a window unless --headed is passed')
-    SCREENSHOTS_DIR:  Path                               = Field(default=Path('data/screenshots'),  description='where PageEngine.get_screenshot saves files')
+    APP_ENV:          str                 = Field(default='dev',                    description='environment label attached to logs')
+    TEST_HEADLESS:    bool                = Field(default=True,                     description='run browsers without a window unless --headed is passed')
+    SCREENSHOTS_DIR:  Path                = Field(default=Path('data/screenshots'), description='where PageEngine.get_screenshot saves files')
+    LOCATORS_DIR:     Path                = Field(default=Path('locators'),         description='folder with one <screen>.yaml locator file per screen')
+    OPENAI_API_KEY:   Optional[SecretStr] = Field(default=None,                     description='needed only by the vision check')
+    OPENAI_MODEL:     str                 = Field(default='gpt-5.5',                description='vision-capable OpenAI model')
+    LOGFIRE_TOKEN:    Optional[SecretStr] = Field(default=None,                     description='logs stay local when empty')
 
-    LOCATOR_SOURCE:   Literal['auto', 'local', 'sheets'] = Field(default='auto',                    description='auto: locators/<screen>.json if present, else Google Sheets')
-    LOCATORS_DIR:     Path                               = Field(default=Path('locators'),          description='folder with one <screen>.json locator file per screen')
-    GOOGLE_SHEETS_URL: str | None                        = Field(default=None,                      description='Google Sheets edit URL of the locator spreadsheet',
-                                                                 validation_alias=AliasChoices('GOOGLE_SHEETS_URL', 'GOOGLE_SHEETS'))
-    CREDENTIALS_JSON: Path                               = Field(default=Path('credentials.json'),  description='Google service-account key used to read the sheet')
-
-    OPENAI_API_KEY:   SecretStr | None                   = Field(default=None,                      description='needed only by the vision check')
-    OPENAI_MODEL:     str                                = Field(default='gpt-5.5',                 description='vision-capable OpenAI model')
-    LOGFIRE_TOKEN:    SecretStr | None                   = Field(default=None,                      description='logs stay local when empty')
-
-    @field_validator('GOOGLE_SHEETS_URL', 'OPENAI_API_KEY', 'LOGFIRE_TOKEN', mode='before')
+    @field_validator('OPENAI_API_KEY', 'LOGFIRE_TOKEN', mode='before')
     @classmethod
     def _blank_is_unset(cls, value: object) -> object:
         """An empty CI secret or a blank .env line means "not configured"."""

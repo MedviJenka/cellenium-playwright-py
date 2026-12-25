@@ -1,4 +1,4 @@
-import json
+import yaml
 from dataclasses import dataclass, field
 from pathlib import Path
 import pytest
@@ -38,7 +38,7 @@ class FakePage:
 
 def write_screen(directory: Path, screen: str, entries: dict) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / f"{screen}.json").write_text(json.dumps(entries), encoding="utf-8")
+    (directory / f"{screen}.yaml").write_text(yaml.safe_dump(entries), encoding="utf-8")
 
 
 @pytest.mark.parametrize(("strategy", "value", "expected"), [
@@ -94,54 +94,14 @@ def test_screen_is_required(make_config: ConfigFactory) -> None:
         locators.fetch_locators(None)
 
 
-class TestSourceSelection:
+def test_each_screen_is_read_once_per_process(make_config: ConfigFactory, monkeypatch: pytest.MonkeyPatch) -> None:
+    make_config()
+    calls: list[str] = []
+    row = {"search": {"strategy": "NAME", "value": "q"}}
+    monkeypatch.setattr(locators, "fetch_local_locators", lambda screen: calls.append(screen) or row)
 
-    SHEET_ROW = {"search": {"strategy": "NAME", "value": "from-sheet", "actions": "", "comments": ""}}
+    for _ in range(3):
+        locators.get_entry("Home", "search")
+    locators.get_entry("Other", "search")
 
-    @pytest.fixture
-    def sheet_calls(self, monkeypatch: pytest.MonkeyPatch) -> list[str]:
-        calls: list[str] = []
-        monkeypatch.setattr(locators, "fetch_sheet_locators", lambda screen: calls.append(screen) or self.SHEET_ROW)
-        return calls
-
-    def test_auto_prefers_local_file(self, make_config: ConfigFactory, sheet_calls: list[str]) -> None:
-        config = make_config(GOOGLE_SHEETS_URL="https://sheet")
-        write_screen(config.LOCATORS_DIR, "Home", {"search": {"strategy": "NAME", "value": "from-file"}})
-
-        assert locators.get_entry("Home", "search").value == "from-file"
-        assert sheet_calls == []
-
-    def test_auto_falls_back_to_sheets(self, make_config: ConfigFactory, sheet_calls: list[str]) -> None:
-        make_config(GOOGLE_SHEETS_URL="https://sheet")
-
-        assert locators.get_entry("Home", "search").value == "from-sheet"
-        assert sheet_calls == ["Home"]
-
-    def test_auto_without_any_source_explains_both_options(self, make_config: ConfigFactory, sheet_calls: list[str]) -> None:
-        make_config()
-
-        with pytest.raises(ValueError, match="add .*Home.json or set GOOGLE_SHEETS_URL"):
-            locators.fetch_locators("Home")
-        assert sheet_calls == []
-
-    def test_sheets_mode_ignores_local_files(self, make_config: ConfigFactory, sheet_calls: list[str]) -> None:
-        config = make_config(LOCATOR_SOURCE="sheets", GOOGLE_SHEETS_URL="https://sheet")
-        write_screen(config.LOCATORS_DIR, "Home", {"search": {"strategy": "NAME", "value": "from-file"}})
-
-        assert locators.get_entry("Home", "search").value == "from-sheet"
-
-    def test_local_mode_never_calls_sheets(self, make_config: ConfigFactory, sheet_calls: list[str]) -> None:
-        make_config(LOCATOR_SOURCE="local", GOOGLE_SHEETS_URL="https://sheet")
-
-        with pytest.raises(ValueError, match="does not exist"):
-            locators.fetch_locators("Home")
-        assert sheet_calls == []
-
-    def test_each_screen_is_read_once_per_process(self, make_config: ConfigFactory, sheet_calls: list[str]) -> None:
-        make_config(GOOGLE_SHEETS_URL="https://sheet")
-
-        for _ in range(3):
-            locators.get_entry("Home", "search")
-        locators.get_entry("Other", "search")
-
-        assert sheet_calls == ["Home", "Other"]
+    assert calls == ["Home", "Other"]

@@ -4,8 +4,7 @@ from settings import _Config, _env_encoding
 
 
 ENV_NAMES = (
-    "APP_ENV", "TEST_HEADLESS", "LOCATOR_SOURCE", "GOOGLE_SHEETS_URL", "GOOGLE_SHEETS",
-    "OPENAI_API_KEY", "OPENAI_MODEL", "LOGFIRE_TOKEN",
+    "APP_ENV", "TEST_HEADLESS", "OPENAI_API_KEY", "OPENAI_MODEL", "LOGFIRE_TOKEN",
 )
 
 
@@ -19,9 +18,7 @@ def test_defaults_need_no_configuration() -> None:
     config = _Config(_env_file=None)
 
     assert config.TEST_HEADLESS is True
-    assert config.LOCATOR_SOURCE == "auto"
     assert config.LOCATORS_DIR == Path("locators")
-    assert config.GOOGLE_SHEETS_URL is None
     assert config.OPENAI_API_KEY is None
     assert config.LOGFIRE_TOKEN is None
 
@@ -29,13 +26,11 @@ def test_defaults_need_no_configuration() -> None:
 def test_blank_secrets_count_as_unset(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("OPENAI_API_KEY", "")
     monkeypatch.setenv("LOGFIRE_TOKEN", "   ")
-    monkeypatch.setenv("GOOGLE_SHEETS_URL", "")
 
     config = _Config(_env_file=None)
 
     assert config.OPENAI_API_KEY is None
     assert config.LOGFIRE_TOKEN is None
-    assert config.GOOGLE_SHEETS_URL is None
 
 
 def test_secret_values_are_masked(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -45,12 +40,6 @@ def test_secret_values_are_masked(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert config.OPENAI_API_KEY.get_secret_value() == "sk-test"
     assert "sk-test" not in repr(config)
-
-
-def test_legacy_google_sheets_name_is_accepted(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GOOGLE_SHEETS", "https://docs.google.com/spreadsheets/d/id/edit")
-
-    assert _Config(_env_file=None).GOOGLE_SHEETS_URL == "https://docs.google.com/spreadsheets/d/id/edit"
 
 
 def test_litellm_model_prefix_is_stripped(monkeypatch: pytest.MonkeyPatch) -> None:

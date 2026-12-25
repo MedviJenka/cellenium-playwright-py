@@ -1,0 +1,29 @@
+# Login screen: tests/e2e/site/login.html
+
+username:
+  strategy: ID
+  value: username
+  actions: fill
+  comments: username field
+
+password:
+  strategy: NAME
+  value: password
+  actions: fill
+  comments: password field
+
+submit:
+  strategy: TEST_ID
+  value: login-submit
+  actions: click
+  comments: sign in button
+
+error:
+  strategy: CLASS_NAME
+  value: error
+  comments: validation message
+
+title:
+  strategy: TAG_NAME
+  value: h1
+  comments: page heading

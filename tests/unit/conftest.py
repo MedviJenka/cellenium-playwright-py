@@ -5,13 +5,13 @@ from typing import Any
 from settings import _Config
 from src.core.ai import vision
 from src.core.engine import page_engine
-from src.functions import local_locators, locators, sheets
+from src.functions import local_locators, locators
 
 
 ConfigFactory = Callable[..., _Config]
 
 # Modules that bind `get_config` at import time; patching each keeps unit tests independent of .env.
-_CONFIG_USERS = (locators, local_locators, sheets, vision, page_engine)
+_CONFIG_USERS = (local_locators, vision, page_engine)
 
 
 @pytest.fixture
@@ -22,7 +22,6 @@ def make_config(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Generator[Co
         values = {
             "LOCATORS_DIR": tmp_path / "locators",
             "SCREENSHOTS_DIR": tmp_path / "screenshots",
-            "GOOGLE_SHEETS_URL": None,
             "OPENAI_API_KEY": None,
             "LOGFIRE_TOKEN": None,
             **overrides,

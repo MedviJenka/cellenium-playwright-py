@@ -43,3 +43,17 @@ def test_screen_by_indirect_parametrize(engine: PageEngine) -> None:
     """The source repo's style of choosing the screen still works."""
     engine.get_web("login.html")
     expect(engine.get_element("submit")).to_be_visible()
+
+
+def test_names_outside_the_pom_fall_back_to_user_facing_locators(engine: PageEngine) -> None:
+    """No screen set: "Username" matches the field's <label>, "login-submit" its data-testid."""
+    engine.get_web("login.html")
+    engine.get_element("Username").fill("demo")
+    expect(engine.page.locator("#username")).to_have_value("demo")
+    expect(engine.get_element("login-submit")).to_have_text("Sign in")
+
+
+def test_unknown_name_fails_within_the_timeout(engine: PageEngine) -> None:
+    engine.get_web("login.html")
+    with pytest.raises(Exception, match="Timeout 500ms"):
+        engine.get_element("No such thing", timeout=500)

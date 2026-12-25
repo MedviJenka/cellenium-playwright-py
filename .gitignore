@@ -5,7 +5,6 @@
 
 # secrets
 .env
-credentials.json
 
 # python
 __pycache__/

@@ -3,9 +3,7 @@ from functools import cache
 from typing import Literal
 from playwright.sync_api import Locator, Page
 from pydantic import BaseModel, ConfigDict, ValidationError, field_validator
-from settings import get_config
-from src.functions.local_locators import fetch_local_locators, local_locators_path
-from src.functions.sheets import fetch_sheet_locators
+from src.functions.local_locators import fetch_local_locators
 
 
 Strategy = Literal["NAME", "XPATH", "ID", "CSS", "CLASS_NAME", "LINK_TEXT", "TAG_NAME", "TEST_ID"]
@@ -41,37 +39,19 @@ LOCATOR_MAP: dict[str, Callable[[Page, str], Locator]] = {
 }
 
 
-def _read_raw(screen: str) -> dict[str, dict[str, str]]:
-    config = get_config()
-    match config.LOCATOR_SOURCE:
-        case "local":
-            return fetch_local_locators(screen)
-        case "sheets":
-            return fetch_sheet_locators(screen)
-        case _:
-            if local_locators_path(screen).is_file():
-                return fetch_local_locators(screen)
-            if config.GOOGLE_SHEETS_URL:
-                return fetch_sheet_locators(screen)
-            raise ValueError(
-                f"No locators for screen {screen!r}: add {local_locators_path(screen)} "
-                "or set GOOGLE_SHEETS_URL to read it from Google Sheets"
-            )
-
-
 @cache
 def fetch_locators(screen: str | None) -> dict[str, LocatorEntry]:
     """
     All locator entries of one screen, read once per process.
 
     Every xdist worker is a separate process, so a parallel run reads each screen
-    once per worker instead of once per element lookup (the Sheets API has a quota).
+    file once per worker instead of once per element lookup.
     """
     if not screen:
         raise ValueError("screen is required to look up locators")
 
     entries: dict[str, LocatorEntry] = {}
-    for name, raw in _read_raw(screen).items():
+    for name, raw in fetch_local_locators(screen).items():
         try:
             entries[name] = LocatorEntry.model_validate(raw)
         except ValidationError as e:

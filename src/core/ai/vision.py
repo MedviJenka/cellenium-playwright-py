@@ -45,9 +45,6 @@ def build_input(request: VisionInputParamsSchema) -> list[dict[str, Any]]:
 def run_vision_agent(image: list[str], prompt: str, client: Optional[OpenAI] = None) -> VisionSchema:
     """
     Analyze screenshots with a prompt.
-
-    :param image: file paths, raw base64, or data URIs.
-    :param client: injected in tests; defaults to a client built from OPENAI_API_KEY.
     """
     request = VisionInputParamsSchema(prompt=prompt, images=image)
     response = (client or _client()).responses.parse(

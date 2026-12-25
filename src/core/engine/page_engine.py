@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from typing import Literal, Optional
 from playwright.sync_api import BrowserContext, Locator, Page
 from settings import get_config
-from src.functions.locators import get_entry, get_locator
+from src.functions.locators import fetch_locators, get_entry, get_locator
 from src.functions.logger import Logger
 
 
@@ -34,10 +34,30 @@ class PageEngine:
         log.fire(message=f'web opened: {url} using: {self.screen} screen')
 
     def get_element(self, name: str, timeout: int = 10_000) -> Locator:
-        locator = get_locator(self.page, self.screen, name)
+        """
+        Resolve an element by name.
+
+        A name defined in the current screen's POM uses that entry. Any other name is
+        matched against user-facing attributes, in Playwright's recommended order:
+        label, placeholder, title, then data-testid.
+        """
+        if self.screen and name in fetch_locators(self.screen):
+            locator = get_locator(self.page, self.screen, name)
+        else:
+            locator = self._user_facing(name)
+        # A Locator is a lazy query and always truthy, so wait to fail fast with a clear timeout.
         locator.wait_for(state="attached", timeout=timeout)
         log.fire(message=f'element used: {name}')
         return locator
+
+    def _user_facing(self, name: str) -> Locator:
+        page = self.page
+        return (
+            page.get_by_label(name, exact=True)
+            .or_(page.get_by_placeholder(name, exact=True))
+            .or_(page.get_by_title(name, exact=True))
+            .or_(page.get_by_test_id(name))
+        ).first
 
     def get_dynamic_element(self, attribute: str, name: str) -> Locator:
         # explanation ............ //*[contains(@<attribute>, <value of name>)]
