@@ -1,5 +1,5 @@
-from pathlib import Path
 import pytest
+from pathlib import Path
 from playwright.sync_api import expect
 from src.core.engine.page_engine import PageEngine
 

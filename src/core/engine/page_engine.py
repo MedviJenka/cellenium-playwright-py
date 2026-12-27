@@ -1,10 +1,10 @@
 import uuid
+from settings import Config
 from dataclasses import dataclass
 from typing import Literal, Optional
-from playwright.sync_api import BrowserContext, Locator, Page
-from settings import get_config
-from src.functions.locators import fetch_locators, get_entry, get_locator
 from src.functions.logger import Logger
+from playwright.sync_api import BrowserContext, Locator, Page
+from src.functions.locators import fetch_locators, get_entry, get_locator
 
 
 log = Logger(name='page-engine')
@@ -23,6 +23,7 @@ class PageEngine:
 
     page: Page
     screen: Optional[str] = None
+
 
     @property
     def context(self) -> BrowserContext:
@@ -73,7 +74,7 @@ class PageEngine:
         return locator
 
     def get_screenshot(self, name: Optional[str] = None) -> str:
-        directory = get_config().SCREENSHOTS_DIR
+        directory = Config.SCREENSHOTS_DIR
         directory.mkdir(parents=True, exist_ok=True)
         path = directory / f"{name or uuid.uuid4()}.png"
         self.page.screenshot(path=str(path))
